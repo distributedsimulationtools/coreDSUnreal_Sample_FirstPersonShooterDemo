@@ -7,7 +7,6 @@
       "connector": {
          "compiler": "DLC",
          "library": "DLC_DIS-V5",
-         "path": "C:/MAK/makRti4.6/bin",
          "standard": "DIS V5"
       },
       "model": {
