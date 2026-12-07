@@ -9,3 +9,6 @@ Plugins/
 packaged/
 Package/
 DerivedDataCache/
+
+# coreDS: the private scripts the plugin writes (ReferenceLatLongAlt.lua, from the reference position of the project settings)
+Content/coreDS/Script_Priv/
