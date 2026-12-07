@@ -1,7 +1,7 @@
 {
    "ConfigType" : 1,
    "DISConfig" : {
-      "AutomaticEntityStateUpdateManagement" : true,
+      "AutomaticEntityStateUpdateManagement" : false,
       "DISAppNumber" : 3030,
       "DISDestinationAddress" : "255.255.255.255",
       "DISDisVer" : 5,
