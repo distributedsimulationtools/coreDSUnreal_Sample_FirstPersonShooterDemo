@@ -1,0 +1,144 @@
+{
+   "$schema": "https://ds.tools/schemas/coreDS/config-4.schema.json",
+   "formatVersion": 4,
+   "name": "CIGI 4 IG",
+   "description": "Plays a CIGI IG of the multicast group 239.255.0.1: shows the entities of the host that runs, in another sample or on another computer, as Guns, Bullets and other entities. Several IGs can run at once.",
+   "connection": {
+      "protocol": "CIGI",
+      "connector": {
+         "library": "DLC_CIGI-V4",
+         "standard": "CIGI V4"
+      },
+      "model": {
+         "fom": [
+            "CIGI_V4_SISO-STD-013-2014.xml"
+         ]
+      },
+      "cigi": {
+         "version": 4,
+         "role": "IG",
+         "peerAddress": "239.255.0.1",
+         "localAddress": "",
+         "hostPort": 8005,
+         "igPort": 8004,
+         "frameRate": 60
+      },
+      "callbacks": {
+         "delivery": "HLA_EVOKED",
+         "log": false,
+         "maximumTime": 0.1,
+         "minimumTime": 0.0,
+         "reportingLevel": 1
+      }
+   },
+   "mappings": [
+      {
+         "id": "Gun-from-CIGIobject.Entity",
+         "description": "The life forms (3.1).",
+         "direction": "in",
+         "kind": "object",
+         "remote": "CIGIobject.Entity",
+         "local": "Gun",
+         "hooks": {
+            "onUpdate": [
+               "FilterCIGIGun.lua",
+               "convertPoseFromCIGIToUnreal.lua"
+            ]
+         },
+         "fields": [
+            {
+               "remote": "EntityPosition.LatitudeXOffset",
+               "local": "Location.X"
+            },
+            {
+               "remote": "EntityPosition.LongitudeYOffset",
+               "local": "Location.Y"
+            },
+            {
+               "remote": "EntityPosition.AltitudeZOffset",
+               "local": "Location.Z"
+            },
+            {
+               "remote": "EntityPosition.Yaw",
+               "local": "Orientation.Z"
+            },
+            {
+               "remote": "EntityPosition.Pitch",
+               "local": "Orientation.Y"
+            },
+            {
+               "remote": "EntityPosition.Roll",
+               "local": "Orientation.X"
+            }
+         ]
+      },
+      {
+         "id": "Bullet-from-CIGIobject.Entity",
+         "description": "The munitions (2.1).",
+         "direction": "in",
+         "kind": "object",
+         "remote": "CIGIobject.Entity",
+         "local": "Bullet",
+         "hooks": {
+            "onUpdate": [
+               "FilterCIGIBullet.lua",
+               "convertPoseFromCIGIToUnreal.lua"
+            ]
+         },
+         "fields": [
+            {
+               "remote": "EntityPosition.LatitudeXOffset",
+               "local": "Location.X"
+            },
+            {
+               "remote": "EntityPosition.LongitudeYOffset",
+               "local": "Location.Y"
+            },
+            {
+               "remote": "EntityPosition.AltitudeZOffset",
+               "local": "Location.Z"
+            }
+         ]
+      },
+      {
+         "id": "EverythingElse-from-CIGIobject.Entity",
+         "description": "The other entities.",
+         "direction": "in",
+         "kind": "object",
+         "remote": "CIGIobject.Entity",
+         "local": "EverythingElse",
+         "hooks": {
+            "onUpdate": [
+               "FilterCIGIAllExceptBulletAndGun.lua",
+               "convertPoseFromCIGIToUnreal.lua"
+            ]
+         },
+         "fields": [
+            {
+               "remote": "EntityPosition.LatitudeXOffset",
+               "local": "Location.X"
+            },
+            {
+               "remote": "EntityPosition.LongitudeYOffset",
+               "local": "Location.Y"
+            },
+            {
+               "remote": "EntityPosition.AltitudeZOffset",
+               "local": "Location.Z"
+            },
+            {
+               "remote": "EntityPosition.Yaw",
+               "local": "Orientation.Z"
+            },
+            {
+               "remote": "EntityPosition.Pitch",
+               "local": "Orientation.Y"
+            },
+            {
+               "remote": "EntityPosition.Roll",
+               "local": "Orientation.X"
+            }
+         ]
+      }
+   ]
+}

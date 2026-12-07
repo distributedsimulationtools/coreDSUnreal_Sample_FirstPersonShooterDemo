@@ -1,0 +1,202 @@
+{
+   "$schema": "https://ds.tools/schemas/coreDS/config-4.schema.json",
+   "formatVersion": 4,
+   "name": "CIGI 4 Host",
+   "description": "Drives the CIGI IGs of the multicast group 239.255.0.1: the host sends the Gun and the Bullets to every IG that runs, in another sample or on another computer. Run one host at a time.",
+   "connection": {
+      "protocol": "CIGI",
+      "connector": {
+         "library": "DLC_CIGI-V4",
+         "standard": "CIGI V4"
+      },
+      "model": {
+         "fom": [
+            "CIGI_V4_SISO-STD-013-2014.xml"
+         ]
+      },
+      "cigi": {
+         "version": 4,
+         "role": "Host",
+         "peerAddress": "239.255.0.1",
+         "localAddress": "",
+         "hostPort": 8005,
+         "igPort": 8004,
+         "frameRate": 60,
+         "synchronous": false,
+         "extrapolation": true
+      },
+      "callbacks": {
+         "delivery": "HLA_EVOKED",
+         "log": false,
+         "maximumTime": 0.1,
+         "minimumTime": 0.0,
+         "reportingLevel": 1
+      }
+   },
+   "mappings": [
+      {
+         "id": "Gun-to-CIGIobject.Entity",
+         "description": "The Gun, a life form (3.1).",
+         "direction": "out",
+         "kind": "object",
+         "remote": "CIGIobject.Entity",
+         "local": "Gun",
+         "fields": [
+            {
+               "remote": "EntityControl.EntityState",
+               "value": 1
+            },
+            {
+               "remote": "EntityControl.ExtendedEntityType",
+               "value": 1
+            },
+            {
+               "remote": "EntityControl.Alpha",
+               "value": 255
+            },
+            {
+               "remote": "EntityControl.EntityKind",
+               "value": 3
+            },
+            {
+               "remote": "EntityControl.EntityDomain",
+               "value": 1
+            },
+            {
+               "remote": "EntityControl.EntityCountryShortEntityType",
+               "value": 0
+            },
+            {
+               "remote": "EntityControl.EntityCategory",
+               "value": 0
+            },
+            {
+               "remote": "EntityControl.EntitySubcategory",
+               "value": 0
+            },
+            {
+               "remote": "EntityControl.EntitySpecific",
+               "value": 0
+            },
+            {
+               "remote": "EntityControl.EntityExtra",
+               "value": 0
+            },
+            {
+               "remote": "EntityPosition",
+               "hooks": {
+                  "onUpdate": "convertUnrealPoseToCIGI.lua"
+               }
+            },
+            {
+               "remote": "EntityPosition.AttachState",
+               "value": 0
+            },
+            {
+               "remote": "EntityPosition.GroundOceanClamp",
+               "value": 0
+            },
+            {
+               "remote": "EntityPosition.LatitudeXOffset",
+               "local": "Location.X"
+            },
+            {
+               "remote": "EntityPosition.LongitudeYOffset",
+               "local": "Location.Y"
+            },
+            {
+               "remote": "EntityPosition.AltitudeZOffset",
+               "local": "Location.Z"
+            },
+            {
+               "remote": "EntityPosition.Yaw",
+               "local": "Orientation.Z"
+            },
+            {
+               "remote": "EntityPosition.Pitch",
+               "local": "Orientation.Y"
+            },
+            {
+               "remote": "EntityPosition.Roll",
+               "local": "Orientation.X"
+            }
+         ]
+      },
+      {
+         "id": "Bullet-to-CIGIobject.Entity",
+         "description": "A Bullet, a munition (2.1). It has no orientation.",
+         "direction": "out",
+         "kind": "object",
+         "remote": "CIGIobject.Entity",
+         "local": "Bullet",
+         "fields": [
+            {
+               "remote": "EntityControl.EntityState",
+               "value": 1
+            },
+            {
+               "remote": "EntityControl.ExtendedEntityType",
+               "value": 1
+            },
+            {
+               "remote": "EntityControl.Alpha",
+               "value": 255
+            },
+            {
+               "remote": "EntityControl.EntityKind",
+               "value": 2
+            },
+            {
+               "remote": "EntityControl.EntityDomain",
+               "value": 1
+            },
+            {
+               "remote": "EntityControl.EntityCountryShortEntityType",
+               "value": 0
+            },
+            {
+               "remote": "EntityControl.EntityCategory",
+               "value": 0
+            },
+            {
+               "remote": "EntityControl.EntitySubcategory",
+               "value": 0
+            },
+            {
+               "remote": "EntityControl.EntitySpecific",
+               "value": 0
+            },
+            {
+               "remote": "EntityControl.EntityExtra",
+               "value": 0
+            },
+            {
+               "remote": "EntityPosition",
+               "hooks": {
+                  "onUpdate": "convertUnrealPoseToCIGI.lua"
+               }
+            },
+            {
+               "remote": "EntityPosition.AttachState",
+               "value": 0
+            },
+            {
+               "remote": "EntityPosition.GroundOceanClamp",
+               "value": 0
+            },
+            {
+               "remote": "EntityPosition.LatitudeXOffset",
+               "local": "Location.X"
+            },
+            {
+               "remote": "EntityPosition.LongitudeYOffset",
+               "local": "Location.Y"
+            },
+            {
+               "remote": "EntityPosition.AltitudeZOffset",
+               "local": "Location.Z"
+            }
+         ]
+      }
+   ]
+}
