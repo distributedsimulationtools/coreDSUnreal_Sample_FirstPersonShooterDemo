@@ -39,11 +39,13 @@ The next step is to configure an actual connection with a distributed simulation
 
 You can open the configuration window either by running the game or from Tools > Distributed Simulation > coreDS Unreal > Show coreDS UI.
 
-This sample comes with 3 preconfigured configurations, in ``Content/coreDS``:
+This sample comes with 5 preconfigured configurations, in ``Content/coreDS``:
 
 - ``DIS.coreDS``: DIS v5
 - ``Player1.coreDS``: HLA 1516e with the RPR FOM 2.0
 - ``Player2.coreDS``: HLA 1516e with the RPR FOM 2.0
+- ``CIGI_Host.coreDS``: CIGI 4, host
+- ``CIGI_IG.coreDS``: CIGI 4, image generator (see `CIGI`_)
 
 .. image:: ./Doc/Images/ConfigurationSelection.png
    :alt: Configuration selection window
@@ -92,10 +94,10 @@ Below is ``convertPositionFromDISToUnreal.lua``, the "On Data Received" script o
    function convertPositionFromDISToUnreal(value)
 
       -- Since we are working over a fairly small part of the planet, we can assume a flat surface
-      a, b, c = EcefToEnu(value['LocationInWorldCoordinates.X']:toFloat(), value['LocationInWorldCoordinates.Y']:toFloat(), value['LocationInWorldCoordinates.Z']:toFloat(), referenceOffset_Lat , referenceOffset_Long , referenceOffset_Alt )
+      a, b, c = EcefToEnu(value['LocationInWorldCoordinates.X']:toDouble(), value['LocationInWorldCoordinates.Y']:toDouble(), value['LocationInWorldCoordinates.Z']:toDouble(), referenceOffset_Lat , referenceOffset_Long , referenceOffset_Alt )
 
       --convert geocentric to lat/long
-      lat, long, alt = ecef2lla(value['LocationInWorldCoordinates.X']:toFloat(), value['LocationInWorldCoordinates.Y']:toFloat(), value['LocationInWorldCoordinates.Z']:toFloat())
+      lat, long, alt = ecef2lla(value['LocationInWorldCoordinates.X']:toDouble(), value['LocationInWorldCoordinates.Y']:toDouble(), value['LocationInWorldCoordinates.Z']:toDouble())
 
       lat = 0.0174532925 * lat  -- convert to radian
       long = 0.0174532925 * long  -- convert to radian
@@ -227,10 +229,10 @@ Below is ``convertPositionFromHLAToUnreal.lua``, the "On Data Received" script o
 
    function convertPositionFromHLAToUnreal(value)
       -- Since we are working over a fairly small part of the planet, we can assume a flat surface
-      a, b, c = EcefToEnu(value['WorldLocation.X']:toFloat(), value['WorldLocation.Y']:toFloat(), value['WorldLocation.Z']:toFloat(), referenceOffset_Lat , referenceOffset_Long , referenceOffset_Alt )
+      a, b, c = EcefToEnu(value['WorldLocation.X']:toDouble(), value['WorldLocation.Y']:toDouble(), value['WorldLocation.Z']:toDouble(), referenceOffset_Lat , referenceOffset_Long , referenceOffset_Alt )
 
       --convert geocentric to lat/long
-      lat, long, alt = ecef2lla(value['WorldLocation.X']:toFloat(), value['WorldLocation.Y']:toFloat(), value['WorldLocation.Z']:toFloat())
+      lat, long, alt = ecef2lla(value['WorldLocation.X']:toDouble(), value['WorldLocation.Y']:toDouble(), value['WorldLocation.Z']:toDouble())
 
       lat = 0.0174532925 * lat  -- convert to radian
       long = 0.0174532925 * long  -- convert to radian
@@ -265,6 +267,19 @@ Finally, we send coordinates in local format, which the RPR FOM Spatial attribut
    :alt: HLA Mapping Out
 
 The "On Data Updated" script of the Spatial attribute is ``convertUnrealPositionToHLA.lua``, which converts the location and the orientation, and the one of the WeaponFire location is ``convertUnrealPositionToHLAForInteraction.lua``. As for DIS, they divide the Unreal centimetres by 100 and pass east (Unreal Y) and north (Unreal X) to ``EnuToEcef``. Scripts are located in ``Content/coreDS/Script``.
+
+CIGI
+~~~~
+
+All the coreDS Unreal samples can also run together over CIGI 4 (Common Image Generator Interface, SISO-STD-013-2014), the protocol between a host, which runs the simulation, and the image generators (IGs), which draw it. One host drives every IG: it sends to the multicast group ``239.255.0.1`` on the IG port, 8004, and the IGs answer on the host port, 8005. Each sample can be the host (``CIGI_Host.coreDS``) or an IG (``CIGI_IG.coreDS``); the Cesium sample is an IG only. Run one host at a time, and as many IGs as you want, on the same computer or on other computers of the network: the host does not wait for the IGs (asynchronous, 60 frames per second), so several IGs can share a computer. The host sends nothing until an IG is in Operate mode. If your network does not carry multicast, set the peer address of the connection to the address of the IG, or to ``127.0.0.1`` on a single computer.
+
+CIGI places the entities in latitude and longitude in degrees and altitude in metres, and orients them with a yaw, a pitch and a roll in degrees from north, east and down. It sends the entity type only in the Entity Control packet, and coreDS receives each packet of an entity as an update of its own. ``__CIGIEntityType.lua`` keeps the type of each entity from its Entity Control, so the Entity Position packets that follow get it too; the filter scripts ``FilterCIGIGun.lua``, ``FilterCIGIBullet.lua`` and ``FilterCIGIAllExceptBulletAndGun.lua`` use it as ``FilterGun.lua``, ``FilterBullet.lua`` and ``FilterAllExceptBulletAndGun.lua`` do for DIS. An update without a position, and an entity whose Entity Control has not been received yet, are ignored.
+
+``CIGI_Host.coreDS`` sends the Gun (life form, 3.1) and the Bullets (munition, 2.1), each as an Entity Control and an Entity Position; a Bullet has no orientation. ``convertUnrealPoseToCIGI.lua``, the "On Data Updated" script of the Entity Position, converts the Unreal location and rotation around the reference position (see `Setting your origin`_).
+
+``CIGI_IG.coreDS`` maps the received life forms to ``Gun``, the munitions to ``Bullet`` and the other entities to ``EverythingElse``. The "On Update" scripts of each mapping are its filter, then ``convertPoseFromCIGIToUnreal.lua``, which converts the position back to the Unreal world. Scripts are located in ``Content/coreDS/Script``.
+
+CIGI has no message, so ShotFired is not sent: a received Bullet is shown, but no shot is fired.
 
 Blueprint functions
 -------------------
@@ -384,6 +399,8 @@ Setting your origin
 The Unreal world is flat, so its coordinates must be converted for DIS and HLA (RPR FOM). The conversion is centred on a reference location.
 
 To set it, go to Edit > Project Settings > Plugins > coreDS and set "Reference Latitude", "Reference Longitude" and "Reference Altitude" in the Scene category.
+
+coreDS Unreal writes the reference position to ``Content/coreDS/Script_Priv/ReferenceLatLongAlt.lua``, which the Lua conversion scripts load with ``require("ReferenceLatLongAlt")``, when the editor starts and when the settings change. Do not copy it to ``Content/coreDS/Script``: the scripts there are found first, so a copy would replace the reference position of the settings.
 
 .. image:: Doc/Images/ConfigurationSceneLatLon.png
    :alt: Scene settings
